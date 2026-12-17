@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -194,9 +195,9 @@ namespace WildIsle.EditorTools
             PlayerSettings.productName = "Jack: Wild Isle";
             PlayerSettings.bundleVersion = "1.0.0";
             PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.artemiev.jackwildisle");
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.artemiev.jackwildisle");
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.artemiev.jackwildisle");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.artemiev.jackwildisle");
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)25;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)35;
