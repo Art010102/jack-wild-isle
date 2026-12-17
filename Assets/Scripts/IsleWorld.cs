@@ -115,7 +115,7 @@ namespace WildIsle
                     float h = IsleMath.HeightAt(wx, wz);
                     int i = z * n + x;
                     verts[i] = new Vector3(wx, h, wz);
-                    uvs[i] = new Vector2(wx * 0.05f, wz * 0.05f);
+                    uvs[i] = new Vector2(x / (float)res, z / (float)res);
                     colors[i] = Paint(wx, wz, h);
                 }
             }
@@ -162,8 +162,9 @@ namespace WildIsle
             var mf = go.AddComponent<MeshFilter>();
             var mr = go.AddComponent<MeshRenderer>();
             mf.sharedMesh = mesh;
-            mr.sharedMaterial = Mats.Terrain();
+            mr.sharedMaterial = LandMaterial(colors, n);
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
             var col = go.AddComponent<MeshCollider>();
             col.sharedMesh = mesh;
         }
@@ -172,11 +173,11 @@ namespace WildIsle
         {
             float slope = IsleMath.Slope(x, z);
             float n = IsleMath.Fbm(x * 0.2f, z * 0.2f);
-            Color sand = Color.Lerp(new Color(0.86f, 0.78f, 0.58f), new Color(0.93f, 0.86f, 0.68f), n);
-            Color wet = new Color(0.72f, 0.64f, 0.46f);
-            Color grass = Color.Lerp(new Color(0.16f, 0.38f, 0.22f), new Color(0.32f, 0.58f, 0.28f), n);
-            Color moss = new Color(0.20f, 0.42f, 0.24f);
-            Color rock = Color.Lerp(new Color(0.45f, 0.42f, 0.38f), new Color(0.62f, 0.58f, 0.52f), n);
+            Color sand = Color.Lerp(new Color(0.83f, 0.72f, 0.48f), new Color(0.93f, 0.84f, 0.58f), n);
+            Color wet = new Color(0.62f, 0.52f, 0.34f);
+            Color grass = Color.Lerp(new Color(0.16f, 0.48f, 0.18f), new Color(0.36f, 0.68f, 0.22f), n);
+            Color moss = new Color(0.12f, 0.36f, 0.16f);
+            Color rock = Color.Lerp(new Color(0.48f, 0.46f, 0.42f), new Color(0.68f, 0.64f, 0.58f), n);
             Color col = grass;
             if (h < IsleMath.Water + 0.25f) col = wet;
             else if (h < IsleMath.Water + 1.35f) col = Color.Lerp(sand, grass, Mathf.InverseLerp(IsleMath.Water + 0.7f, IsleMath.Water + 1.35f, h));
@@ -184,6 +185,16 @@ namespace WildIsle
             if (slope > 0.85f) col = Color.Lerp(col, rock, Mathf.Clamp01((slope - 0.85f) / 1.1f));
             if (h > 12f) col = Color.Lerp(col, rock, Mathf.Clamp01((h - 12f) / 6f));
             return col;
+        }
+
+        static Material LandMaterial(Color[] colors, int n)
+        {
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.SetPixels(colors);
+            tex.Apply(true);
+            return Mats.LitTextured(tex);
         }
 
         void BuildWater()
@@ -197,6 +208,12 @@ namespace WildIsle
             var r = go.GetComponent<Renderer>();
             r.sharedMaterial = WaterMat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var waterCol = go.GetComponent<Collider>();
+            if (waterCol != null)
+            {
+                waterCol.enabled = false;
+                Destroy(waterCol);
+            }
         }
 
         void Scatter()
@@ -204,15 +221,15 @@ namespace WildIsle
             IslandDef main = IsleMath.Islands[0];
             IslandDef east = IsleMath.Islands[1];
             IslandDef north = IsleMath.Islands[2];
-            Sprinkle(main, "palm", new[] { "Palm_1", "Palm_2" }, 16, IsleMath.Water + 0.4f, IsleMath.Water + 2.4f, 0.7f, 3);
-            Sprinkle(main, "tree", new[] { "Tree_1", "Tree_2" }, 22, 3.2f, 9f, 1.15f, 4);
-            Sprinkle(main, "pine", new[] { "Pine" }, 8, 6f, 14f, 1.4f, 4);
-            Sprinkle(main, "willow", new[] { "Willow" }, 5, IsleMath.Water + 0.8f, 4.2f, 0.8f, 3);
-            Sprinkle(main, "bush", new[] { "Bush" }, 18, IsleMath.Water + 0.6f, 8f, 1f, 1);
-            Sprinkle(main, "berry", new[] { "Berries" }, 14, IsleMath.Water + 0.5f, 7f, 0.9f, 1);
-            Sprinkle(main, "rock", new[] { "Rock_1", "Rock_2", "Rock_3", "RockMoss" }, 24, IsleMath.Water + 0.2f, 16f, 2.4f, 3);
-            Sprinkle(main, "grass", new[] { "Grass", "Grass2", "Flowers", "Plant" }, 90, IsleMath.Water + 0.5f, 10f, 1.2f, 0);
-            Sprinkle(main, "log", new[] { "Log" }, 7, IsleMath.Water + 0.4f, 8f, 1f, 2);
+            Sprinkle(main, "palm", new[] { "Palm_1", "Palm_2" }, 34, IsleMath.Water + 0.6f, IsleMath.Water + 4.2f, 0.9f, 3);
+            Sprinkle(main, "tree", new[] { "Tree_1", "Tree_2" }, 48, IsleMath.Water + 1.4f, 11f, 1.2f, 4);
+            Sprinkle(main, "pine", new[] { "Pine" }, 16, 5f, 16f, 1.5f, 4);
+            Sprinkle(main, "willow", new[] { "Willow" }, 10, IsleMath.Water + 0.8f, 6f, 0.9f, 3);
+            Sprinkle(main, "bush", new[] { "Bush" }, 36, IsleMath.Water + 0.5f, 10f, 1.1f, 1);
+            Sprinkle(main, "berry", new[] { "Berries" }, 22, IsleMath.Water + 0.5f, 9f, 1f, 1);
+            Sprinkle(main, "rock", new[] { "Rock_1", "Rock_2", "Rock_3", "RockMoss" }, 40, IsleMath.Water + 0.3f, 18f, 2.6f, 3);
+            Sprinkle(main, "grass", new[] { "Grass", "Grass2", "Flowers", "Plant" }, 180, IsleMath.Water + 0.45f, 12f, 1.4f, 0);
+            Sprinkle(main, "log", new[] { "Log" }, 12, IsleMath.Water + 0.4f, 9f, 1.1f, 2);
             Sprinkle(east, "palm", new[] { "Palm_1", "Palm_2" }, 6, IsleMath.Water + 0.4f, 5f, 0.9f, 3);
             Sprinkle(east, "rock", new[] { "Rock_2", "RockMoss" }, 8, IsleMath.Water + 0.3f, 8f, 2f, 3);
             Sprinkle(east, "grass", new[] { "Grass", "Plant" }, 18, IsleMath.Water + 0.4f, 6f, 1.2f, 0);
@@ -341,16 +358,31 @@ namespace WildIsle
 
         static Vector3 FindBeach()
         {
-            for (float z = -70f; z <= -28f; z += 1.4f)
+            Vector3 best = new Vector3(0f, 6f, -18f);
+            float bestScore = -999f;
+            bool found = false;
+            for (float z = -40f; z <= -6f; z += 2f)
             {
-                for (float x = -12f; x <= 12f; x += 1.4f)
+                for (float x = -28f; x <= 28f; x += 2f)
                 {
                     float h = IsleMath.HeightAt(x, z);
-                    if (h > IsleMath.Water + 0.35f && h < IsleMath.Water + 1.2f && IsleMath.Slope(x, z) < 0.55f)
-                        return new Vector3(x, h + 0.05f, z);
+                    float slope = IsleMath.Slope(x, z);
+                    if (h < IsleMath.Water + 2.6f || h > IsleMath.Water + 7.5f || slope > 0.75f) continue;
+                    float score = 4f - slope * 3f - Mathf.Abs(x) * 0.03f;
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = new Vector3(x, h + 0.12f, z);
+                        found = true;
+                    }
                 }
             }
-            return new Vector3(0f, IsleMath.HeightAt(0f, -40f) + 0.2f, -40f);
+            if (!found)
+            {
+                float h = IsleMath.HeightAt(0f, -18f);
+                best = new Vector3(0f, h + 0.2f, -18f);
+            }
+            return best;
         }
 
         void DressShore(Vector3 beach)

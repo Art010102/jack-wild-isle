@@ -170,7 +170,6 @@ namespace WildIsle
     public static class Mats
     {
         static Shader lit;
-        static Shader terrain;
         static Shader water;
         static Shader sky;
 
@@ -185,11 +184,21 @@ namespace WildIsle
             return mat;
         }
 
-        public static Material Terrain()
+        public static Material LitTextured(Texture2D tex)
         {
-            if (terrain == null) terrain = Shader.Find("WildIsle/Terrain");
-            if (terrain == null) return Lit(new Color(0.35f, 0.55f, 0.32f), 0.1f);
-            return new Material(terrain);
+            if (lit == null) lit = Shader.Find("Universal Render Pipeline/Lit");
+            Shader shader = lit != null ? lit : Shader.Find("Universal Render Pipeline/Unlit");
+            var mat = new Material(shader);
+            if (tex != null)
+            {
+                mat.SetTexture("_BaseMap", tex);
+                mat.SetTexture("_MainTex", tex);
+            }
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.08f);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0f);
+            mat.color = Color.white;
+            return mat;
         }
 
         public static Material Water()

@@ -2,8 +2,8 @@ Shader "WildIsle/Water"
 {
     Properties
     {
-        _Deep ("Deep", Color) = (0.04, 0.22, 0.26, 0.92)
-        _Shallow ("Shallow", Color) = (0.20, 0.72, 0.68, 0.62)
+        _Deep ("Deep", Color) = (0.03, 0.16, 0.28, 0.88)
+        _Shallow ("Shallow", Color) = (0.10, 0.48, 0.58, 0.55)
         _Foam ("Foam", Color) = (0.95, 0.93, 0.86, 1)
         _SunColor ("Sun", Color) = (1, 0.95, 0.8, 1)
     }

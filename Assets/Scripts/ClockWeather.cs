@@ -131,7 +131,7 @@ namespace WildIsle
 
             Color fogC = Color.Lerp(new Color(0.04f, 0.08f, 0.1f), horizon, 0.75f);
             RenderSettings.fogColor = fogC;
-            RenderSettings.fogDensity = Rain ? 0.0085f : (IsNight ? 0.0065f : 0.0038f);
+            RenderSettings.fogDensity = Rain ? 0.0045f : (IsNight ? 0.0032f : 0.0011f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Color.Lerp(top, horizon, 0.35f);
             RenderSettings.ambientEquatorColor = horizon * 0.85f;

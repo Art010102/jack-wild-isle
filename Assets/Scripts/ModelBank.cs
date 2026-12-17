@@ -222,7 +222,52 @@ namespace WildIsle
             GameObject go = UnityEngine.Object.Instantiate(proto, pos, Quaternion.Euler(0f, yaw, 0f), parent);
             go.SetActive(true);
             go.name = key;
+            Tint(go);
             return go;
+        }
+
+        static void Tint(GameObject go)
+        {
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) lit = Shader.Find("Universal Render Pipeline/Unlit");
+            if (lit == null) return;
+            Renderer[] rs = go.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < rs.Length; i++)
+            {
+                Material[] mats = rs[i].materials;
+                bool changed = false;
+                for (int m = 0; m < mats.Length; m++)
+                {
+                    Material src = mats[m];
+                    if (src == null) continue;
+                    string n = src.name.ToLower();
+                    Color named;
+                    bool known = ColorFor(n, out named);
+                    bool broken = src.shader == null || !src.shader.isSupported || src.shader.name.IndexOf("Error") >= 0;
+                    if (!known && !broken) continue;
+                    Color c = known ? named : (src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color);
+                    var repl = new Material(lit);
+                    repl.name = src.name;
+                    repl.SetColor("_BaseColor", c);
+                    repl.color = c;
+                    if (repl.HasProperty("_Smoothness")) repl.SetFloat("_Smoothness", 0.18f);
+                    mats[m] = repl;
+                    changed = true;
+                }
+                if (changed) rs[i].materials = mats;
+            }
+        }
+
+        static bool ColorFor(string n, out Color c)
+        {
+            c = Color.white;
+            if (n.IndexOf("darkgreen") >= 0) { c = new Color(0.10f, 0.34f, 0.12f); return true; }
+            if (n.IndexOf("green") >= 0 || n.IndexOf("leaf") >= 0 || n.IndexOf("moss") >= 0) { c = new Color(0.24f, 0.58f, 0.18f); return true; }
+            if (n.IndexOf("wood") >= 0 || n.IndexOf("brown") >= 0 || n.IndexOf("trunk") >= 0) { c = new Color(0.52f, 0.34f, 0.16f); return true; }
+            if (n.IndexOf("rock") >= 0 || n.IndexOf("stone") >= 0) { c = new Color(0.52f, 0.50f, 0.46f); return true; }
+            if (n.IndexOf("sand") >= 0) { c = new Color(0.82f, 0.72f, 0.48f); return true; }
+            if (n.IndexOf("red") >= 0) { c = new Color(0.62f, 0.16f, 0.12f); return true; }
+            return false;
         }
     }
 }

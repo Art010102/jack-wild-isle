@@ -280,25 +280,29 @@ namespace WildIsle
 
         void BuildMenu()
         {
-            menu = Full(canvas.transform, new Color(0.05f, 0.1f, 0.11f, 0.45f));
-            var title = Label(menu.transform, Loc.T("title"), 72, TextAnchor.MiddleCenter, Palette.Foam);
-            Anchor(title.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(900, 90));
-            var sub = Label(menu.transform, Loc.T("sub"), 28, TextAnchor.MiddleCenter, Palette.Amber);
-            Anchor(sub.rectTransform, new Vector2(0.5f, 0.70f), new Vector2(900, 40));
-            float y = 0.56f;
-            MenuButton(Loc.T("new"), y, () => WildIsleApp.I.NewGame()); y -= 0.08f;
-            MenuButton(Loc.T("continue"), y, () => WildIsleApp.I.Continue()); y -= 0.08f;
-            googleLabel = MenuButton(Loc.T("google"), y, () => WildIsleApp.I.Cloud.SignIn()); y -= 0.08f;
-            MenuButton(Loc.T("settings"), y, () => { Set(settingsPanel, true); settingsOpen = true; }); y -= 0.08f;
-            MenuButton(Loc.T("credits"), y, () => { Set(creditsPanel, true); creditsOpen = true; });
-            var ver = Label(menu.transform, "v1.0.0 (1)   ·   com.artemiev.jackwildisle   ·   Unity 7000.0.0b1", 20, TextAnchor.MiddleCenter, new Color(0.95f, 0.93f, 0.86f, 0.7f));
-            Anchor(ver.rectTransform, new Vector2(0.5f, 0.06f), new Vector2(1200, 36));
+            menu = Full(canvas.transform, new Color(0.02f, 0.05f, 0.06f, 0.62f));
+            var card = NewPanel(menu.transform, "card", new Color(0.05f, 0.11f, 0.1f, 0.94f));
+            var crt = card.GetComponent<RectTransform>();
+            crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0.48f);
+            crt.sizeDelta = new Vector2(680, 820);
+            var title = Label(card.transform, Loc.T("title"), 68, TextAnchor.MiddleCenter, Palette.Foam);
+            Anchor(title.rectTransform, new Vector2(0.5f, 0.88f), new Vector2(600, 90));
+            var sub = Label(card.transform, Loc.T("sub"), 26, TextAnchor.MiddleCenter, Palette.Amber);
+            Anchor(sub.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(560, 40));
+            float y = 0.64f;
+            MenuButton(card.transform, Loc.T("new"), y, () => WildIsleApp.I.NewGame()); y -= 0.1f;
+            MenuButton(card.transform, Loc.T("continue"), y, () => WildIsleApp.I.Continue()); y -= 0.1f;
+            googleLabel = MenuButton(card.transform, Loc.T("google"), y, () => WildIsleApp.I.Cloud.SignIn()); y -= 0.1f;
+            MenuButton(card.transform, Loc.T("settings"), y, () => { Set(settingsPanel, true); settingsOpen = true; }); y -= 0.1f;
+            MenuButton(card.transform, Loc.T("credits"), y, () => { Set(creditsPanel, true); creditsOpen = true; });
+            var ver = Label(menu.transform, "v1.0.0", 18, TextAnchor.MiddleCenter, new Color(0.95f, 0.93f, 0.86f, 0.55f));
+            Anchor(ver.rectTransform, new Vector2(0.5f, 0.04f), new Vector2(400, 28));
         }
 
-        Text MenuButton(string text, float y, UnityEngine.Events.UnityAction act)
+        Text MenuButton(Transform parent, string text, float y, UnityEngine.Events.UnityAction act)
         {
-            var b = Button(menu.transform, text, act, 420, 64);
-            Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, y), new Vector2(460, 68));
+            var b = Button(parent, text, act, 460, 68);
+            Anchor(b.GetComponent<RectTransform>(), new Vector2(0.5f, y), new Vector2(500, 72));
             return b.GetComponentInChildren<Text>();
         }
 
@@ -306,50 +310,61 @@ namespace WildIsle
         {
             hud = NewPanel(canvas.transform, "hud", new Color(0, 0, 0, 0));
             Stretch(hud.GetComponent<RectTransform>());
+            var card = NewPanel(hud.transform, "vitals", new Color(0.04f, 0.09f, 0.08f, 0.72f));
+            var crt = card.GetComponent<RectTransform>();
+            crt.anchorMin = crt.anchorMax = new Vector2(0.018f, 0.96f);
+            crt.pivot = new Vector2(0f, 1f);
+            crt.sizeDelta = new Vector2(380, 214);
             bars = new Image[5];
             string[] names = { "health", "hunger", "thirst", "stamina", "warmth" };
-            Color[] cols = { Palette.Clay, Palette.Amber, new Color(0.35f, 0.72f, 0.78f), Palette.Foam, new Color(0.85f, 0.45f, 0.28f) };
+            Color[] cols = { Palette.Clay, Palette.Amber, new Color(0.32f, 0.70f, 0.78f), new Color(0.86f, 0.84f, 0.7f), new Color(0.86f, 0.42f, 0.24f) };
             for (int i = 0; i < 5; i++)
             {
-                var row = NewPanel(hud.transform, names[i], new Color(0.07f, 0.14f, 0.13f, 0.72f));
+                var row = NewPanel(card.transform, names[i], new Color(1f, 1f, 1f, 0.06f));
                 var rt = row.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(0.02f, 0.93f - i * 0.045f);
-                rt.anchorMax = new Vector2(0.02f, 0.93f - i * 0.045f);
-                rt.pivot = new Vector2(0f, 0.5f);
-                rt.sizeDelta = new Vector2(360, 28);
+                rt.anchorMin = new Vector2(0.06f, 0.86f - i * 0.18f);
+                rt.anchorMax = new Vector2(0.94f, 0.98f - i * 0.18f);
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
                 var fill = NewPanel(row.transform, "fill", cols[i]);
-                Stretch(fill.GetComponent<RectTransform>());
+                var fr = fill.GetComponent<RectTransform>();
+                fr.anchorMin = Vector2.zero;
+                fr.anchorMax = Vector2.one;
+                fr.offsetMin = Vector2.zero;
+                fr.offsetMax = Vector2.zero;
                 bars[i] = fill.GetComponent<Image>();
-                var lab = Label(row.transform, Loc.T(names[i]), 16, TextAnchor.MiddleLeft, Palette.Ink);
+                var lab = Label(row.transform, Loc.T(names[i]), 15, TextAnchor.MiddleLeft, Palette.Ink);
                 Stretch(lab.rectTransform);
-                lab.rectTransform.offsetMin = new Vector2(8, 0);
+                lab.rectTransform.offsetMin = new Vector2(10, 0);
+                lab.fontStyle = FontStyle.Bold;
             }
-            clockText = Label(hud.transform, "", 26, TextAnchor.MiddleCenter, Palette.Foam);
-            Anchor(clockText.rectTransform, new Vector2(0.5f, 0.95f), new Vector2(420, 40));
-            prompt = Label(hud.transform, "", 24, TextAnchor.MiddleCenter, Palette.Foam);
-            Anchor(prompt.rectTransform, new Vector2(0.5f, 0.18f), new Vector2(800, 40));
+            var clockBg = NewPanel(hud.transform, "clockbg", new Color(0.04f, 0.09f, 0.08f, 0.72f));
+            Anchor(clockBg.GetComponent<RectTransform>(), new Vector2(0.5f, 0.95f), new Vector2(280, 48));
+            clockText = Label(clockBg.transform, "", 24, TextAnchor.MiddleCenter, Palette.Foam);
+            Stretch(clockText.rectTransform);
+            prompt = Label(hud.transform, "", 26, TextAnchor.MiddleCenter, Palette.Foam);
+            Anchor(prompt.rectTransform, new Vector2(0.5f, 0.16f), new Vector2(860, 44));
             var stick = CreateStick(hud.transform);
             var stickRt = stick.GetComponent<RectTransform>();
-            stickRt.anchorMin = new Vector2(0.08f, 0.16f);
-            stickRt.anchorMax = new Vector2(0.08f, 0.16f);
-            stickRt.sizeDelta = new Vector2(240, 240);
-            float x = 0.90f;
-            HudButton(Loc.T("attack"), x, 0.20f, () => attackPulse = true);
-            HudButton(Loc.T("jump"), x, 0.34f, () => jumpPulse = true);
-            HudButton("E", x - 0.08f, 0.20f, () => TryInteract());
-            HudButton("F", x - 0.08f, 0.34f, () => { if (WildIsleApp.I.Craft.Fishing) WildIsleApp.I.Craft.FishTap(); else WildIsleApp.I.Craft.TryFish(); });
-            HudButton(Loc.T("bag"), 0.78f, 0.94f, () => ToggleBag());
-            HudButton(Loc.T("build"), 0.86f, 0.94f, () => ToggleBuild());
-            HudButton(Loc.T("journal"), 0.94f, 0.94f, () => ToggleJournal());
-            HudButton("II", 0.70f, 0.94f, () => { pauseOpen = true; Set(pausePanel, true); });
+            stickRt.anchorMin = new Vector2(0.07f, 0.14f);
+            stickRt.anchorMax = new Vector2(0.07f, 0.14f);
+            stickRt.sizeDelta = new Vector2(220, 220);
+            HudButton(Loc.T("attack"), 0.93f, 0.16f, () => attackPulse = true, 150, 150);
+            HudButton(Loc.T("jump"), 0.84f, 0.30f, () => jumpPulse = true, 120, 76);
+            HudButton("E", 0.93f, 0.30f, () => TryInteract(), 110, 76);
+            HudButton("F", 0.84f, 0.16f, () => { if (WildIsleApp.I.Craft.Fishing) WildIsleApp.I.Craft.FishTap(); else WildIsleApp.I.Craft.TryFish(); }, 110, 76);
+            HudButton("II", 0.74f, 0.95f, () => { pauseOpen = true; Set(pausePanel, true); }, 84, 52);
+            HudButton(Loc.T("bag"), 0.81f, 0.95f, () => ToggleBag(), 120, 52);
+            HudButton(Loc.T("build"), 0.89f, 0.95f, () => ToggleBuild(), 130, 52);
+            HudButton(Loc.T("journal"), 0.97f, 0.95f, () => ToggleJournal(), 140, 52);
         }
 
-        void HudButton(string text, float x, float y, UnityEngine.Events.UnityAction act)
+        void HudButton(string text, float x, float y, UnityEngine.Events.UnityAction act, float w, float h)
         {
-            var b = Button(hud.transform, text, act, 120, 72);
+            var b = Button(hud.transform, text, act, w, h);
             var rt = b.GetComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = new Vector2(x, y);
-            rt.sizeDelta = new Vector2(130, 78);
+            rt.sizeDelta = new Vector2(w, h);
         }
 
         GameObject CreateStick(Transform parent)
@@ -648,18 +663,21 @@ namespace WildIsle
 
         GameObject Button(Transform parent, string text, UnityEngine.Events.UnityAction act, float w, float h)
         {
-            var go = NewPanel(parent, "btn", new Color(0.15f, 0.32f, 0.28f, 0.95f));
+            var go = NewPanel(parent, "btn", new Color(0.09f, 0.22f, 0.18f, 0.96f));
             var rt = go.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(w, h);
             var btn = go.AddComponent<Button>();
             btn.targetGraphic = go.GetComponent<Image>();
             btn.onClick.AddListener(act);
             var colors = btn.colors;
-            colors.highlightedColor = Palette.Leaf;
-            colors.pressedColor = Palette.Amber;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(0.75f, 0.95f, 0.78f);
+            colors.pressedColor = new Color(0.95f, 0.78f, 0.45f);
+            colors.selectedColor = Color.white;
             btn.colors = colors;
-            var tx = Label(go.transform, text, 24, TextAnchor.MiddleCenter, Palette.Foam);
+            var tx = Label(go.transform, text, h > 90f ? 28 : 22, TextAnchor.MiddleCenter, Palette.Foam);
             Stretch(tx.rectTransform);
+            tx.fontStyle = FontStyle.Bold;
             return go;
         }
 

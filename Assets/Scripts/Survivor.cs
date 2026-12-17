@@ -238,14 +238,21 @@ namespace WildIsle
                 vy += Physics.gravity.y * dt;
                 Vector3 velocity = wish * speed + Vector3.up * vy;
                 Body.Move(velocity * dt);
+                Vector3 p = transform.position;
+                float ground = IsleMath.HeightAt(p.x, p.z);
+                if (ground > IsleMath.Water - 0.05f && p.y < ground - 0.35f)
+                {
+                    vy = 0f;
+                    transform.position = new Vector3(p.x, ground + 0.08f, p.z);
+                }
                 if (!(jump))
                 {
                     if (wish.sqrMagnitude > 0.08f) Play(sprint ? "Run" : "Walk", false);
                     else Play("Idle", false);
                 }
             }
-            Vector3 p = transform.position;
-            if (p.y < -4f) transform.position = WildIsleApp.I.World.BeachPoint + Vector3.up;
+            Vector3 fallen = transform.position;
+            if (fallen.y < -4f) transform.position = WildIsleApp.I.World.BeachPoint + Vector3.up;
         }
 
         void Sail(float dt)
