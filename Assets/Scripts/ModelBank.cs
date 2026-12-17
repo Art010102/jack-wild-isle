@@ -128,18 +128,74 @@ namespace WildIsle
                 loaded.transform.SetParent(pivot.transform, false);
                 return pivot;
             }
-            Bounds b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            Bounds b = MeasuredBounds(rs);
             float dim = fit == FitMode.Height ? b.size.y : Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
             if (dim < 0.0001f) dim = 1f;
             loaded.transform.localScale = Vector3.one * (target / dim);
-            b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            b = MeasuredBounds(rs);
             loaded.transform.SetParent(pivot.transform, true);
             loaded.transform.position += new Vector3(-b.center.x, -b.min.y, -b.center.z);
             Animation[] anims = pivot.GetComponentsInChildren<Animation>(true);
             for (int i = 0; i < anims.Length; i++) anims[i].cullingType = AnimationCullingType.BasedOnRenderers;
             return pivot;
+        }
+
+        static Bounds MeasuredBounds(Renderer[] rs)
+        {
+            bool any = false;
+            Bounds b = new Bounds(Vector3.zero, Vector3.one);
+            for (int i = 0; i < rs.Length; i++)
+            {
+                Bounds piece;
+                if (!PieceBounds(rs[i], out piece)) continue;
+                if (!any)
+                {
+                    b = piece;
+                    any = true;
+                }
+                else b.Encapsulate(piece);
+            }
+            if (!any)
+            {
+                b = rs[0].bounds;
+                for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            }
+            return b;
+        }
+
+        static bool PieceBounds(Renderer r, out Bounds world)
+        {
+            world = r.bounds;
+            var skin = r as SkinnedMeshRenderer;
+            if (skin != null)
+            {
+                if (world.size.y > 0.05f && world.size.y < 80f) return true;
+            }
+            Mesh mesh = null;
+            var filter = r.GetComponent<MeshFilter>();
+            if (filter != null) mesh = filter.sharedMesh;
+            if (mesh == null && skin != null) mesh = skin.sharedMesh;
+            if (mesh == null) return world.size.sqrMagnitude > 0f;
+            Bounds local = mesh.bounds;
+            Vector3 c = local.center;
+            Vector3 e = local.extents;
+            if (e.sqrMagnitude < 1e-12f) return false;
+            Matrix4x4 m = r.transform.localToWorldMatrix;
+            bool started = false;
+            Bounds acc = new Bounds(m.MultiplyPoint3x4(c), Vector3.zero);
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = c + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z);
+                Vector3 w = m.MultiplyPoint3x4(corner);
+                if (!started)
+                {
+                    acc = new Bounds(w, Vector3.zero);
+                    started = true;
+                }
+                else acc.Encapsulate(w);
+            }
+            world = acc;
+            return true;
         }
 
         public bool Has(string key)

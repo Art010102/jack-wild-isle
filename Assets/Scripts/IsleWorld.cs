@@ -55,6 +55,7 @@ namespace WildIsle
             Scatter();
             PlaceStory();
             BeachPoint = FindBeach();
+            DressShore(BeachPoint);
             ApplyQuality(WildIsleApp.I.Quality);
         }
 
@@ -350,6 +351,77 @@ namespace WildIsle
                 }
             }
             return new Vector3(0f, IsleMath.HeightAt(0f, -40f) + 0.2f, -40f);
+        }
+
+        void DressShore(Vector3 beach)
+        {
+            string[] arc = { "Palm_1", "Palm_2", "Tree_1", "Palm_1", "Tree_2", "Palm_2", "Willow", "Pine" };
+            float[] ang = { -70f, -42f, -18f, 8f, 28f, 52f, 74f, -96f };
+            float[] dist = { 7.5f, 11f, 9f, 13.5f, 10.5f, 14.5f, 8.5f, 12f };
+            for (int i = 0; i < arc.Length; i++)
+            {
+                float rad = ang[i] * Mathf.Deg2Rad;
+                Vector3 p = beach + new Vector3(Mathf.Sin(rad) * dist[i], 0f, Mathf.Cos(rad) * dist[i]);
+                float h = IsleMath.HeightAt(p.x, p.z);
+                if (h < IsleMath.Water + 0.15f) p += (beach - p).normalized * 3.5f;
+                p.y = Mathf.Max(IsleMath.HeightAt(p.x, p.z), IsleMath.Water + 0.2f);
+                var go = WildIsleApp.I.Models.Spawn(arc[i], p, ang[i] + 180f, Root);
+                if (go == null) continue;
+                var node = go.AddComponent<ResourceNode>();
+                node.id = "shore_" + i;
+                node.kind = arc[i].StartsWith("Palm") ? "palm" : "tree";
+                node.hp = 3;
+                Nodes.Add(node);
+                AddBlock(go, 2.6f, 0.35f, true);
+            }
+            for (int i = 0; i < 22; i++)
+            {
+                float a = (i / 22f) * Mathf.PI * 2f;
+                float rad = 2.2f + (i % 5) * 1.15f;
+                Vector3 p = beach + new Vector3(Mathf.Cos(a) * rad, 0f, Mathf.Sin(a) * rad * 0.85f);
+                p.y = IsleMath.HeightAt(p.x, p.z);
+                if (p.y < IsleMath.Water + 0.05f) continue;
+                string model = i % 4 == 0 ? "Flowers" : i % 3 == 0 ? "Grass2" : "Grass";
+                var tuft = WildIsleApp.I.Models.Spawn(model, p, i * 47f, Root);
+                if (tuft == null) continue;
+                tuft.transform.localScale *= 0.85f + (i % 4) * 0.12f;
+                var sway = tuft.AddComponent<Sway>();
+                sway.phase = i * 0.7f;
+                sway.amount = 6f;
+            }
+            PlaceProp("Rock_2", beach + new Vector3(-3.2f, 0f, 2.4f), 20f, "rock", 1.2f, 0.7f);
+            PlaceProp("Rock_1", beach + new Vector3(2.6f, 0f, 3.1f), 140f, "rock", 0.9f, 0.55f);
+            PlaceProp("RockMoss", beach + new Vector3(4.4f, 0f, -1.2f), 60f, "rock", 1f, 0.6f);
+            PlaceProp("Log", beach + new Vector3(-1.4f, 0f, 4.2f), 80f, "log", 0.7f, 0.4f);
+            PlaceProp("Bush", beach + new Vector3(1.2f, 0f, 6.4f), 10f, "bush", 0.9f, 0.45f);
+            PlaceProp("Berries", beach + new Vector3(-4.6f, 0f, 5.2f), 200f, "berry", 0.8f, 0.4f);
+            Vector3 boat = beach + new Vector3(6.5f, 0f, -2.5f);
+            float bw = IsleMath.HeightAt(boat.x, boat.z);
+            boat.y = Mathf.Min(bw, IsleMath.Water + 0.05f);
+            if (bw > IsleMath.Water + 0.4f) boat.y = IsleMath.Water + 0.02f;
+            var hull = WildIsleApp.I.Models.Spawn("Boat", boat, 25f, Root);
+            if (hull != null)
+            {
+                hull.transform.rotation = Quaternion.Euler(-4f, 25f, 3f);
+                AddBlock(hull, 1.1f, 1.3f, true);
+            }
+            Vector3 fire = beach + new Vector3(-2.2f, 0f, 1.6f);
+            fire.y = IsleMath.HeightAt(fire.x, fire.z);
+            WildIsleApp.I.Models.Spawn("Bonfire", fire, 15f, Root);
+        }
+
+        void PlaceProp(string model, Vector3 p, float yaw, string kind, float height, float radius)
+        {
+            p.y = IsleMath.HeightAt(p.x, p.z);
+            if (p.y < IsleMath.Water) return;
+            var go = WildIsleApp.I.Models.Spawn(model, p, yaw, Root);
+            if (go == null) return;
+            var node = go.AddComponent<ResourceNode>();
+            node.id = "shore_" + model + "_" + Mathf.RoundToInt(p.x + p.z);
+            node.kind = kind;
+            node.hp = kind == "rock" ? 3 : 1;
+            Nodes.Add(node);
+            AddBlock(go, height, radius, true);
         }
     }
 
