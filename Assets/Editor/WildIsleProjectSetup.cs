@@ -138,7 +138,6 @@ namespace WildIsle.EditorTools
             }
             if (names.Length > 0)
                 QualitySettings.SetQualityLevel(Mathf.Clamp(current, 0, names.Length - 1), false);
-            QualitySettings.shadowDistance = 90f;
             return pipeline != null;
         }
 
@@ -195,11 +194,11 @@ namespace WildIsle.EditorTools
             PlayerSettings.productName = "Jack: Wild Isle";
             PlayerSettings.bundleVersion = "1.0.0";
             PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.artemiev.jackwildisle");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.artemiev.jackwildisle");
-            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.artemiev.jackwildisle");
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Standalone, "com.artemiev.jackwildisle");
+            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
+            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)25;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)35;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -211,7 +210,6 @@ namespace WildIsle.EditorTools
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.Android.androidTVCompatibility = false;
             PlayerSettings.stripEngineCode = false;
-            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
         }
 
         static bool EnsureScene()
